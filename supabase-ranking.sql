@@ -1,4 +1,4 @@
--- UFO CHACHERっぽいゲーム(仮) online ranking setup
+-- UFO CATCHERっぽいゲーム(仮) online ranking setup
 -- Supabase SQL Editorで実行してください。複数回実行可能な構成です。
 begin;
 
