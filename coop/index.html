@@ -208,7 +208,7 @@ function onMessage(message){
    guestLast=now;roomError="";send("welcome",{match},guestId);hostSend(true);return;
   }
   if(p.from!==guestId)return;
-  if(p.kind==="bye"){guestLast=0;hostSend(true);return;}
+  if(p.kind==="bye"){guestLast=-Infinity;hostSend(true);return;}
   if(p.kind==="input"){
    guestLast=now;
    if(!Array.isArray(p.commands)||p.commands.length>24||!engine?.started)return;
@@ -225,7 +225,7 @@ function onMessage(message){
    hostId=p.from;hostLast=now;roomError="";return;
   }
   if(p.from!==hostId)return;
-  if(p.kind==="bye"){hostLast=0;latestPaused=true;return;}
+  if(p.kind==="bye"){hostLast=-Infinity;latestPaused=true;return;}
   if(p.kind==="state"&&Number.isSafeInteger(p.seq)&&p.seq>seenSeq&&p.state&&Array.isArray(p.state.players)&&p.state.players.length===2&&Array.isArray(p.state.units)&&p.state.units.length<=275&&Array.isArray(p.state.effects)){
    // A complete snapshot heals lost packets and reconnects.
    hostLast=now;seenSeq=p.seq;latestPaused=Boolean(p.paused);roomError="";
@@ -345,10 +345,18 @@ function render(s,now,paused){
  modeButtons.forEach(b=>{b.classList.toggle("selected",p.mode===b.dataset.mode);b.setAttribute("aria-pressed",String(p.mode===b.dataset.mode));b.disabled=paused||!s.started||s.clear||s.finished||!["vertical","verticalMoving","horizontal","horizontalMoving","sweep","freeReady"].includes(p.phase);});
  if(now>toastUntil)$("toast").classList.remove("show");
 }
-let nextLobby=0;
+let nextLobby=0,simulationAt=performance.now();
+// Keep authoritative simulation independent from requestAnimationFrame so a
+// backgrounded host tab can continue sending state (subject to browser throttling).
+setInterval(()=>{
+ const now=performance.now(),elapsed=clamp((now-simulationAt)/1000,0,1.25);simulationAt=now;
+ if(role!=="host"||!engine)return;
+ if(hostHasGuest(now)){let remaining=elapsed;while(remaining>.0001){const step=Math.min(.05,remaining);engine.tick(step);remaining-=step;}}
+ hostSend();
+},40);
 function frame(now){
- const dt=clamp((now-lastFrame)/1000,0,.05);lastFrame=now;
- if(role==="host"&&engine){if(hostHasGuest(now))engine.tick(dt);hostSend();render(engine.snapshot(),now,!hostHasGuest(now));}
+ lastFrame=now;
+ if(role==="host"&&engine){render(engine.snapshot(),now,!hostHasGuest(now));}
  else if(role==="guest"&&latest)render(latest,now,!guestHasHost(now));
  if(role&&now>=nextLobby){nextLobby=now+350;renderLobby();}
  requestAnimationFrame(frame);
