@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ja">
+<head><base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><meta name="referrer" content="no-referrer">
+<title>UFO de CATCH! FEVER CO-OP</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="map.css">
+<style>
+.game{user-select:none;-webkit-user-select:none;touch-action:none}.game .hud{height:auto;padding:1.2% 2.2%;align-items:flex-start;gap:6px}.brand{letter-spacing:.065em}.brand strong{font-size:clamp(12px,1.6vw,30px)}.stage-line{display:flex;align-items:center;gap:6px;margin-top:4px;white-space:nowrap}.stage-line b{font:700 clamp(9px,1vw,16px)/1 monospace;color:#fff}.stage-line span{font-size:clamp(8px,.8vw,14px);color:#a5e9ff}.hud button,.mode-row button,.action-btn,#leaveBtn,.lobby button{border:1px solid #9adbef99;border-radius:6px;color:#dcfaff;background:#092532ec;font:700 clamp(10px,1vw,16px)/1.2 inherit;cursor:pointer;touch-action:manipulation;padding:.45em .65em;white-space:nowrap}.hud button:disabled,.mode-row button:disabled,.lobby button:disabled{opacity:.4;cursor:default}.hud .score-box{padding:.4em .6em;gap:5px;transform:none;display:flex;flex-direction:column;align-items:flex-end}.score-box strong{font-size:clamp(14px,2vw,32px)}.score-box span{font-size:clamp(7px,.8vw,13px);letter-spacing:.07em}.net-info{display:flex;align-items:center;gap:5px;justify-content:flex-end}.net-info button{font-size:clamp(8px,.8vw,14px)}.net-info #netState{color:#9cfab4}.hud-right{display:flex;flex-direction:column;gap:5px;align-items:flex-end}.mode-row{display:flex;gap:4px;margin-top:5px;align-items:center}.mode-row button{font-size:clamp(8px,.9vw,15px);padding:.35em .55em}.mode-row button.selected{color:#ffef97;border-color:#ffcf62;background:#14556b;box-shadow:0 0 6px #ffd35a88}
+.ufo.coop-ufo{z-index:24;transition:none;pointer-events:none}.coop-ufo .ufo-float{filter:drop-shadow(0 0 6px var(--pilot))}.pilot-tag{position:absolute;left:50%;top:-10%;transform:translate(-50%,-50%);white-space:nowrap;background:#001827dc;border:1px solid var(--pilot);border-radius:4px;color:var(--pilot);font:800 clamp(10px,1vw,18px)/1 monospace;padding:4px 7px;box-shadow:0 0 10px var(--pilot)}.coop-ufo.self .pilot-tag{color:#fff;background:#064b67}.coop-field{position:absolute;z-index:15;translate:-50% -50%;box-sizing:border-box;pointer-events:none;border:2px solid var(--pilot);border-radius:50%;box-shadow:0 0 8px var(--pilot),inset 0 0 8px var(--pilot);background:radial-gradient(ellipse,transparent 8%,color-mix(in srgb,var(--pilot) 22%,transparent));transition:width .22s,height .22s;opacity:.8}.coop-field[data-grade=GOOD]{--pilot:#62bdff!important}.coop-field[data-grade=GREAT]{--pilot:#79ffa5!important}.coop-field[data-grade=PERFECT]{--pilot:#ffde6e!important;border-width:3px;box-shadow:0 0 18px #ffb632,inset 0 0 20px #ffe68a}.coop-field[data-grade=PERFECT]::before,.coop-field[data-grade=PERFECT]::after{content:"";position:absolute;inset:0;border:3px solid #ffeda2;border-radius:50%;animation:shock .85s ease-out both;box-shadow:0 0 14px #ffbe3a}.coop-field[data-grade=PERFECT]::after{animation-delay:.22s}@keyframes shock{0%{scale:.18;opacity:1}100%{scale:1.2;opacity:0}}
+.coop-beam{position:absolute;z-index:16;translate:-50% 0;pointer-events:none;clip-path:polygon(calc(50% - var(--neck,7%)) 0,calc(50% + var(--neck,7%)) 0,100% 100%,0 100%);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pilot) 40%,transparent) 23%,#f0fbffda 50%,color-mix(in srgb,var(--pilot) 40%,transparent) 77%,transparent);mix-blend-mode:screen;animation:beamPulse .75s infinite alternate}.coop-beam[data-grade=PERFECT]{background:linear-gradient(90deg,transparent,#ffbf4788 20%,#fff9d8ef 50%,#ffbf4788 80%,transparent)}.coop-beam .particles{position:absolute;inset:0}.coop-beam[data-grade=PERFECT] .particle{background:#fff1ad;box-shadow:0 0 10px #ffdc71}.coop-flight{z-index:27;pointer-events:none;transition:none}.coop-target{position:absolute;z-index:20;width:4.5%;aspect-ratio:1;translate:-50% -50%;border:1px solid var(--pilot);border-radius:50%;pointer-events:none;box-shadow:0 0 10px var(--pilot)}.coop-target::before,.coop-target::after{content:"";position:absolute;left:50%;top:50%;background:var(--pilot);translate:-50% -50%}.coop-target::before{width:140%;height:1px}.coop-target::after{height:140%;width:1px}
+.coop-meter{position:absolute;left:25%;width:50%;bottom:14%;height:clamp(12px,2.5vw,26px);background:linear-gradient(90deg,#526174 22%,#378ce7 22% 38%,#20a66a 38% 46%,#ffc83d 46% 54%,#20a66a 54% 62%,#378ce7 62% 78%,#526174 78%);border:2px solid white;z-index:40;pointer-events:none}.coop-meter b{position:absolute;top:-1.1em;translate:-50% 0;font-size:clamp(15px,2vw,25px);text-shadow:0 2px 4px #000}.controls{bottom:2%;min-width:45%;padding:.25em .65em .5em}.controls .instruction{font-size:clamp(10px,1.55vw,24px)}.controls p{margin:.2em 0;font-size:clamp(8px,1vw,15px)}.coach{font-size:clamp(8px,.9vw,13px);color:#ffdf8a;white-space:nowrap}.toast{top:22%;padding:.4em 1em;min-width:25%;background:#071b2be8}.toast .big{display:block;color:#ffed92;font:900 italic clamp(20px,4vw,65px)/1.05 system-ui;text-shadow:0 0 20px #ff9c00;animation:comboPop .3s both}.toast .score-add{color:#9bffff;font-size:1.3em}.coop-audio{position:absolute;left:2%;bottom:2%;z-index:60;display:flex;gap:4px}.coop-audio button{cursor:pointer;background:#032332db;color:white;border:1px solid #7bd8ee88;border-radius:5px;padding:5px;font-size:clamp(9px,1vw,14px)}
+.lobby{position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:#03131cbd;backdrop-filter:blur(5px);padding:12px;overflow:auto;touch-action:pan-y}.lobby[hidden], [hidden]{display:none!important}.lobby-card{width:min(480px,92%);max-height:100%;overflow:auto;border:1px solid #a6e8ff66;border-radius:12px;background:linear-gradient(155deg,#0c3548f5,#081622fa);box-shadow:0 0 35px #38c9ff30;text-align:center;padding:clamp(14px,2.5vw,30px);touch-action:pan-y}.lobby-card h1{font-size:clamp(15px,2.3vw,32px);margin:0 0 7px;line-height:1.1;font-style:italic}.lobby-card h2{font-size:clamp(13px,1.7vw,21px);color:#ffdf7e;margin:5px 0}.lobby-card p{font-size:clamp(10px,1vw,14px);margin:.75em 0;color:#d7edf5;line-height:1.5}.lobby-card input{display:block;width:100%;padding:8px;margin:.5em 0;border-radius:5px;background:#02131b;color:white;border:1px solid #79cfdf88;user-select:text;-webkit-user-select:text;font-size:12px}.lobby-card button{font-family:inherit;font-size:clamp(11px,1.3vw,18px);padding:.65em .9em;margin:3px}.lobby-card button.primary{background:#1a6b7f;border-color:#8ee6fb;color:white}.lobby-card .players{display:flex;gap:8px;margin:8px 0}.lobby-card .players span{flex:1;border:1px solid #8ac7d455;padding:7px;border-radius:5px;font-size:clamp(10px,1vw,14px)}.lobby-card .players span:first-child{color:#65eaff}.lobby-card .players span:last-child{color:#ffd25d}.lobby-card small{font-size:clamp(9px,.8vw,12px);color:#a6c0cc}.lobby-card #status{min-height:1.5em;color:#ffdf8a}.status-cover{pointer-events:auto}.stage-select{display:flex;justify-content:center;align-items:center;gap:6px}
+@media(max-width:700px){.hud .score-box{gap:0}.hud-right{gap:2px}.brand strong{font-size:clamp(10px,2.3vw,17px)}.mode-row{gap:2px;margin-top:3px}.hud button{padding:3px 4px}.stage-line{gap:3px;margin-top:2px}.coop-meter{bottom:17%}.lobby-card{padding:11px}.lobby-card p{margin:4px 0}.lobby-card button{padding:5px 8px}.lobby-card .players{margin:4px 0}.lobby-card .players span{padding:3px}.lobby-card input{padding:4px;margin:3px 0}.lobby-card small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.coop-field,.coop-beam,.toast .big,.coop-field::before,.coop-field::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body><main id="game" class="game alt-sprites" aria-label="UFO de CATCH! FEVER 2人協力">
+<div class="background-layer background-base" id="bg"></div>
+<header class="hud">
+ <div class="brand"><strong>UFO de CATCH! FEVER CO-OP</strong>
+ <div class="stage-line"><b id="stageText">STAGE 1 HOKKAIDO</b><span id="unitCount">10体</span></div>
+ <div class="mode-row" role="group" aria-label="操作モード"><button data-mode="normal" class="selected">✛ ノーマル</button><button data-mode="fever">⚡ フィーバー</button><button data-mode="free">✥ フリー</button></div></div>
+ <div class="hud-right"><div class="score-box"><span>TEAM SCORE</span><strong id="score">000000</strong></div><div class="net-info"><span id="netState">OFFLINE</span><button id="invite" hidden>招待</button><button id="leaveBtn" hidden>退出</button></div></div>
+</header>
+<section id="scene" class="scene"><div id="effects"></div><div id="objects" class="objects"></div><div id="flights"></div></section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="meter" class="coop-meter" hidden><b id="needle">▼</b></div>
+<footer class="controls"><div id="phase" class="phase-badge">CO-OP</div><div class="instruction" id="instruction">ルームに入室</div><p class="coach" id="partner">2人でキャッチ！</p></footer>
+<div class="coop-audio"><button id="bgm" aria-pressed="true">♫ BGM</button><button id="se" aria-pressed="true">🔊 SE</button></div>
+<section id="lobby" class="lobby">
+<div class="lobby-card"><h1>UFO de CATCH! FEVER</h1><h2>CO-OP / 2人協力プレイ</h2>
+<div class="players"><span id="p1">1P 未接続</span><span id="p2">2P 未接続</span></div>
+<div id="homePanel"><p>ルームを作成し、招待URLを友達に送ってください。</p><button id="createRoom" class="primary">ルームを作成</button><input id="joinInput" placeholder="招待URLを貼り付け" aria-label="招待URL"><button id="joinRoom">ルームに参加</button></div>
+<div id="hostPanel" hidden><p>このURLをもう1人に送ってください。</p><input id="inviteUrl" readonly aria-label="招待リンク"><button id="copyInvite">招待URLをコピー</button><div class="stage-select"><button id="stagePrev">◀</button><b id="lobbyStage">STAGE 1</b><button id="stageNext">▶</button></div><button id="start" class="primary" disabled>協力プレイ開始</button></div>
+<div id="guestPanel" hidden><p>ホストがゲームを開始するまでお待ちください。</p></div>
+<div id="pausePanel" hidden><p id="pauseText">通信を再接続しています。</p><button id="retry">再接続</button></div>
+<div id="resultPanel" hidden><h2>ALL STAGES CLEAR!</h2><p id="resultText"></p><button id="restart" class="primary">もう一度プレイ</button></div>
+<p id="status" role="status">招待制・ランキングなし</p><button id="home" hidden>ロビーに戻る</button>
+<small>同じ招待URLを知っている2人でプレイ。ホストの画面を閉じるとルームは終了します。</small>
+</div></section>
+</main>
+<script src="ranking-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script>
+const LAND_SPOTS=[[39,24],[43,23],[47,25],[52,27],[58,28],[64,30],[71,31],[78,34],[19,57],[21,56],[23,52],[27,56],[29,57],[30,54],[31,49],[33,58],[34,47],[36,39],[36,53],[39,36],[39,48],[41,58],[42,45],[43,50],[45,29],[46,47],[47,42],[48,53],[49,58],[52,35],[53,55],[54,46],[56,30],[57,58],[58,52],[59,36],[61,51],[62,55],[65,44],[66,47],[68,48],[69,42],[70,34],[73,36],[75,52],[77,48],[40,52],[14,76],[20,73],[45,62],[50,68],[56,65]];
+const TYPES=[...[{id:"cat",name:"ネコ",score:100},{id:"dog",name:"犬",score:150},{id:"deer",name:"シカ",score:300},{id:"cow",name:"牛",score:500}],...[{id:"human_farmer",name:"農夫",score:1000},{id:"human_schoolgirl",name:"女子高生",score:1000},{id:"human_worker",name:"サラリーマン",score:1000},{id:"human_student",name:"眼鏡の学生",score:1000},{id:"human_grandpa",name:"お爺さん",score:1000},{id:"human_grandma",name:"お婆さん",score:1000},{id:"human_ol",name:"OL",score:1000},{id:"human_child",name:"子供",score:1000}]];
+"use strict";
+const POP=[10,50,100,125,150,175,200,225,250,275];
+const MODES=["normal","fever","free"];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const rounded=n=>Math.round(n*100)/100;
+const gauge=age=>1-Math.abs((age/600%2)-1);
+const gradeFor=v=>{const d=Math.abs(v-.5);return d<=.04?["PERFECT",3]:d<=.12?["GREAT",2]:d<=.28?["GOOD",1.5]:["NORMAL",1]};
+const distance=(u,p)=>Math.hypot((u.x-p.x)/1.25,u.y-p.y);
+const freshPlayer=(i,mode="normal",total=0)=>({i,x:7+i*2,y:88,phase:"vertical",mode,grade:"",radius:7.5,started:0,until:0,total,batch:[],last:null,cursor:null});
+class CoopGame{
+ constructor(stage=1){this.time=0;this.score=0;this.caught=0;this.stage=stage;this.players=[freshPlayer(0),freshPlayer(1)];this.units=[];this.effects=[];this.eventId=0;this.stageClearAt=null;this.finished=false;this.started=false;this.spawn(stage);}
+ spawn(stage){
+  this.stage=stage;this.stageClearAt=null;this.effects=[];
+  this.players=this.players.map((p,i)=>freshPlayer(i,p.mode,p.total));
+  const spots=LAND_SPOTS.map(x=>[...x]);for(let i=spots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[spots[i],spots[j]]=[spots[j],spots[i]];}
+  this.units=Array.from({length:POP[stage-1]},(_,id)=>{
+   const [x,y]=spots[id%spots.length];const kind=id%2===0?Math.floor(Math.random()*4):4+Math.floor(Math.random()*8);
+   return{id,kind,x:x+(Math.random()-.5)*1.5,y:y+(Math.random()-.5)*1.2,dir:Math.floor(Math.random()*8)*Math.PI/4,turn:0};
+  });
+ }
+ start(){this.started=true;}
+ event(kind,data={}){this.effects.push({id:++this.eventId,t:this.time,kind,...data});}
+ mode(i,mode){const p=this.players[i];if(!MODES.includes(mode)||!["vertical","verticalMoving","horizontal","horizontalMoving","sweep","freeReady"].includes(p.phase))return false;
+  this.players[i]=freshPlayer(i,mode,p.total);if(mode==="free")this.free(i);return true;
+ }
+ free(i){const p=this.players[i];p.phase="free";p.started=this.time;p.until=this.time+10000;p.batch=[];p.radius=7.5;p.grade="";this.event("free",{i});}
+ cursor(i,x,y){if(!Number.isFinite(x)||!Number.isFinite(y))return;this.players[i].cursor=[clamp(x,0,100),clamp(y,19,100)];}
+ command(i,action,data={}){
+  if(!this.started||this.finished||this.stageClearAt!==null)return false;
+  const p=this.players[i];
+  if(action==="mode")return this.mode(i,data.mode);
+  if(action==="cursor"){this.cursor(i,data.x,data.y);return true;}
+  if(action==="up"){
+   if(p.phase==="verticalMoving")p.phase="horizontal";
+   else if(p.phase==="horizontalMoving")this.lock(i);
+   else return false;
+   return true;
+  }
+  if(action!=="down"&&action!=="tap")return false;
+  if(p.phase==="vertical"){p.phase="verticalMoving";return true;}
+  if(p.phase==="horizontal"){p.phase="horizontalMoving";return true;}
+  if(p.phase==="freeReady"){this.free(i);return true;}
+  if(p.phase==="sweep"){
+   // In unranked co-op, use the needle position the other player saw when pressing.
+   const v=Number.isFinite(data.gauge)?clamp(data.gauge,0,1):gauge(this.time-p.started);
+   [p.grade,p.radius]=gradeFor(v);p.radius*=7.5;this.fire(i);return true;
+  }
+  if(action==="tap"&&p.phase==="verticalMoving"){p.phase="horizontal";return true;}
+  if(action==="tap"&&p.phase==="horizontalMoving"){this.lock(i);return true;}
+  return false;
+ }
+ lock(i){const p=this.players[i];if(p.mode==="fever"){p.phase="sweep";p.started=this.time;p.radius=7.5;}else this.fire(i);}
+ take(p,guaranteed){
+  const caught=[],left=[];
+  for(const u of this.units){
+   const d=distance(u,p),chance=d<=2.1?1:(d<=4?.75:.5)+(u.kind===0||u.kind===11?.1:u.kind===3?-.1:0);
+   if(d<=p.radius&&(guaranteed||Math.random()<chance))caught.push(u);else left.push(u);
+  }
+  this.units=left;
+  if(caught.length)this.event("catch",{i:p.i,units:caught.map(u=>[u.id,u.kind,rounded(u.x),rounded(u.y)]),x:rounded(p.x),y:rounded(p.y)});
+  return caught;
+ }
+ settle(p,units,allowCoop){
+  const base=units.reduce((s,u)=>s+TYPES[u.kind].score,0),gained=base*Math.max(1,units.length);
+  this.score+=gained;this.caught+=units.length;p.total+=units.length;
+  this.event("score",{i:p.i,count:units.length,gained,grade:p.grade});
+  const other=this.players[1-p.i],prior=other.last;
+  if(allowCoop&&prior&&this.time-prior.t<=900&&Math.hypot((p.x-prior.x)/1.25,p.y-prior.y)<=p.radius+prior.r&&base+prior.base>0){
+   const double=p.grade==="PERFECT"&&prior.grade==="PERFECT",bonus=(base+prior.base)*(double?2:1);
+   this.score+=bonus;this.event("cooperation",{i:p.i,double,bonus});other.last=null;p.last=null;
+  }else p.last=allowCoop?{t:this.time,x:p.x,y:p.y,r:p.radius,grade:p.grade,base}:null;
+ }
+ fire(i){
+  const p=this.players[i];p.phase="beaming";p.started=this.time;p.until=this.time+2400;
+  this.event("beam",{i,grade:p.grade,r:p.radius});const units=this.take(p,p.mode==="fever");this.settle(p,units,true);
+ }
+ chooseStage(n){if(!this.started||this.finished||this.stageClearAt!==null||!this.players.every(p=>["vertical","freeReady"].includes(p.phase)))return false;this.spawn(clamp(n,1,10));return true;}
+ tick(dt){
+  if(!this.started||this.finished)return;
+  this.time+=dt*1000;
+  for(const u of this.units){
+   u.turn-=dt;if(u.turn<=0){u.dir=Math.floor(Math.random()*8)*Math.PI/4;u.turn=.4+Math.random()*1.6;}
+   const speed=u.kind===3?1.2:u.kind===2?5:2.8,nx=u.x+Math.cos(u.dir)*speed*dt,ny=u.y+Math.sin(u.dir)*speed*dt;
+   if(LAND_SPOTS.some(([x,y])=>Math.hypot(nx-x,ny-y)<2.7)){u.x=nx;u.y=ny;}else u.turn=0;
+  }
+  for(let i=0;i<2;i++){
+   const p=this.players[i];
+   if(p.phase==="verticalMoving")p.y=Math.max(19,p.y-20*dt);
+   if(p.phase==="horizontalMoving")p.x=Math.min(92,p.x+28*dt);
+   if(p.phase==="free"){
+    if(this.time<p.until){if(p.cursor)[p.x,p.y]=p.cursor;const taken=this.take(p,true);p.batch.push(...taken);}
+    else{this.settle(p,p.batch,false);p.batch=[];p.phase="cooldown";p.until=this.time+900;}
+   }else if(p.phase==="beaming"&&this.time>=p.until){p.phase="cooldown";p.until=this.time+850;}
+   else if(p.phase==="cooldown"&&this.time>=p.until)this.players[i]=freshPlayer(i,p.mode,p.total);
+  }
+  if(!this.units.length&&this.stageClearAt===null){this.stageClearAt=this.time;this.event("clear",{stage:this.stage});}
+  if(this.stageClearAt!==null&&this.time-this.stageClearAt>=2400&&this.players.every(p=>!["beaming","free","cooldown"].includes(p.phase))){
+   if(this.stage===10){this.finished=true;this.event("finish");}else this.spawn(this.stage+1);
+  }
+  this.effects=this.effects.filter(e=>this.time-e.t<3500);
+ }
+ snapshot(){
+  return{stage:this.stage,score:this.score,caught:this.caught,time:Math.round(this.time),started:this.started,finished:this.finished,clear:this.stageClearAt!==null,
+    players:this.players.map(p=>({x:rounded(p.x),y:rounded(p.y),mode:p.mode,phase:p.phase,grade:p.grade,radius:p.radius,started:Math.round(p.started),until:Math.round(p.until),total:p.total,batch:p.batch.length})),
+    units:this.units.map(u=>[u.id,u.kind,rounded(u.x),rounded(u.y)]),effects:this.effects};
+ }
+}
+(()=>{
+const $=id=>document.getElementById(id),game=$("game"),scene=$("scene"),lobby=$("lobby");
+const isTouch=matchMedia("(pointer:coarse)").matches;
+const hexUuid=()=>crypto.randomUUID();
+const validRoom=id=>typeof id==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(id);
+let role="",room="",me=hexUuid(),hostId="",guestId="",engine=null,channel=null,client=null,subscribed=false,hostLast=0,guestLast=0,snapshotSeq=0,seenSeq=0,match=1,seenMatch=0,guestInputSeq=0,gotInput=0,pending=[],latest=null,latestAt=0,latestPaused=true,lastSend=0,lastHeartbeat=0,lastJoin=0,closed=false,roomError="",joining=false,lobbyStage=1;
+let displayTime=0,visibleGauge=0,lastFrame=performance.now(),lastInput=0,lastCursor=0,toastUntil=0,seenEvent=0,lastStage=0,frameIndex=0,frameAt=0,matchCleared=false;
+const unitMap=new Map(),flightMap=new Map(),colors=["#56e5ff","#ffd563"],pilots=[];
+const bgm=new Audio("assets/sounds/bgm.mp3");bgm.loop=true;bgm.volume=.33;
+let bgmOn=true,seOn=true,audioContext=null;
+function unlock(){if(bgmOn&&bgm.paused)bgm.play().catch(()=>{});try{if(seOn){audioContext||=new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});}}catch(_){}}
+function tone(f,d=.13,delay=0){if(!seOn||!audioContext)return;try{const o=audioContext.createOscillator(),g=audioContext.createGain(),t=audioContext.currentTime+delay;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.04,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(audioContext.destination);o.start(t);o.stop(t+d+.03);}catch(_){}}
+$("bgm").onclick=()=>{bgmOn=!bgmOn;$("bgm").setAttribute("aria-pressed",bgmOn);$("bgm").textContent=bgmOn?"♫ BGM":"♫ OFF";if(!bgmOn)bgm.pause();else unlock();};
+$("se").onclick=()=>{seOn=!seOn;$("se").setAttribute("aria-pressed",seOn);$("se").textContent=seOn?"🔊 SE":"🔇 SE";if(seOn)unlock();};
+function status(text){$("status").textContent=text;}
+function showPanel(name){for(const k of ["home","host","guest","pause","result"])$(k+"Panel").hidden=k!==name;lobby.hidden=!name;$("home").hidden=name==="home"||!name;}
+function renderLobby(){
+ const now=performance.now(),other=role==="host"?Boolean(guestId&&now-guestLast<6000):Boolean(hostId&&now-hostLast<6000);
+ $("p1").textContent="1P "+(role==="host"?"あなた":other?"接続中":"待機中");
+ $("p2").textContent="2P "+(role==="guest"?"あなた":other?"接続中":"待機中");
+ $("netState").textContent=subscribed?(other?"2/2 ONLINE":"1/2 ONLINE"):"CONNECTING";
+ $("invite").hidden=role!=="host";$("leaveBtn").hidden=!role;
+ if(!role){showPanel("home");return;}
+ const state=role==="host"?engine?.snapshot():latest;
+ if(state?.finished){showPanel("result");$("resultText").textContent="TEAM SCORE "+state.score.toLocaleString()+" ／ "+state.caught+"体キャッチ　1P "+state.players[0].total+"体・2P "+state.players[1].total+"体";$("restart").hidden=role!=="host";status(role==="host"?(other?"もう一度プレイできます":"相手の再接続を待機中"):"ホストの再スタート待ち");$("restart").disabled=!other||!subscribed;return;}
+ if(state?.started){
+  const paused=!subscribed||!other||(role==="guest"&&latestPaused);
+  if(paused){showPanel("pause");$("pauseText").textContent=role==="host"?"2Pの再接続を待っています。ゲームは一時停止します。":"ホストとの通信を待っています。ホストが閉じた場合はロビーに戻ってください。";status(roomError||"接続復帰後に再開");}
+  else showPanel(null);
+  return;
+ }
+ if(role==="host"){showPanel("host");$("lobbyStage").textContent="STAGE "+lobbyStage;$("stagePrev").disabled=lobbyStage===1;$("stageNext").disabled=lobbyStage===10;$("start").disabled=!other||!subscribed;status(roomError||(!subscribed?"通信に接続中…":other?"2人揃いました。開始してください。":"2Pの参加を待っています。"));}
+ else{showPanel("guest");status(roomError||(!subscribed?"通信に接続中…":!hostId?"ホストを探しています…":other?"接続しました。ホストの開始待ち。":"ホストへの再接続を待っています。"));}
+}
+function invitation(){const u=new URL(location.href);u.hash="room="+room;u.search="";return u.href;}
+async function copyInvite(){const url=invitation();try{await navigator.clipboard.writeText(url);status("招待URLをコピーしました。");if(lobby.hidden)toast("招待URLをコピー",900);}catch(_){$("inviteUrl").value=url;$("inviteUrl").focus();$("inviteUrl").select();status("URLを選択しました。手動でコピーしてください。");if(lobby.hidden)window.prompt("招待URL",url);}}
+function send(kind,data={},to=""){
+ if(!subscribed||!channel||closed)return;
+ try{Promise.resolve(channel.send({type:"broadcast",event:"coop-v1",payload:{kind,from:me,to,...data}})).catch(()=>{});}catch(_){}
+}
+function hostHasGuest(now=performance.now()){return subscribed&&guestId&&now-guestLast<6000;}
+function guestHasHost(now=performance.now()){return subscribed&&hostId&&now-hostLast<6000&&!latestPaused;}
+function hostSend(force=false){
+ if(role!=="host"||!engine||!subscribed||!guestId)return;
+ const now=performance.now();if(!force&&now-lastSend<(engine.started&&!engine.finished&&hostHasGuest()?125:800))return;
+ lastSend=now;send("state",{seq:++snapshotSeq,match,ack:gotInput,paused:!hostHasGuest(),state:engine.snapshot()},guestId);
+}
+function onMessage(message){
+ const p=message?.payload;
+ if(!p||typeof p!=="object"||!validRoom(p.from)||p.from===me||(p.to&&p.to!==me))return;
+ const now=performance.now();
+ if(role==="host"){
+  if(p.kind==="hello"){
+   if(guestId&&p.from!==guestId&&now-guestLast<12000){send("full",{},p.from);return;}
+   const changed=guestId!==p.from;if(changed){guestId=p.from;gotInput=0;if(engine?.started){const g=engine.players[1];if(g.phase==="verticalMoving")g.phase="horizontal";if(g.phase==="horizontalMoving")g.phase="horizontal";}}
+   guestLast=now;roomError="";send("welcome",{match},guestId);hostSend(true);return;
+  }
+  if(p.from!==guestId)return;
+  if(p.kind==="bye"){guestLast=0;hostSend(true);return;}
+  if(p.kind==="input"){
+   guestLast=now;
+   if(!Array.isArray(p.commands)||p.commands.length>24||!engine?.started)return;
+   for(const c of p.commands){
+    if(!c||!Number.isSafeInteger(c.seq)||c.seq<=gotInput||c.seq>gotInput+1000)continue;
+    gotInput=c.seq;engine.command(1,c.action,c.data||{});
+   }
+   hostSend(true);
+  }else if(p.kind==="cursor"){guestLast=now;if(engine?.started)engine.cursor(1,p.x,p.y);}
+ }else{
+  if(p.kind==="full"&&!hostId){roomError="ルームは満員です。空くまでお待ちください。";return;}
+  if(p.kind==="welcome"){
+   if(hostId&&p.from!==hostId)return;
+   hostId=p.from;hostLast=now;roomError="";return;
+  }
+  if(p.from!==hostId)return;
+  if(p.kind==="bye"){hostLast=0;latestPaused=true;return;}
+  if(p.kind==="state"&&Number.isSafeInteger(p.seq)&&p.seq>seenSeq&&p.state&&Array.isArray(p.state.players)&&p.state.players.length===2&&Array.isArray(p.state.units)&&p.state.units.length<=275&&Array.isArray(p.state.effects)){
+   // A complete snapshot heals lost packets and reconnects.
+   hostLast=now;seenSeq=p.seq;latestPaused=Boolean(p.paused);roomError="";
+   if(p.match!==seenMatch){seenMatch=p.match;resetVisual();}
+   latest=p.state;latestAt=now;pending=pending.filter(c=>c.seq>p.ack);
+  }
+ }
+}
+async function connect(newRole,newRoom){
+ if(joining||role)return;
+ joining=true;role=newRole;room=newRoom;closed=false;roomError="";
+ if(role==="host"){engine=new CoopGame(lobbyStage);hostId=me;$("inviteUrl").value=invitation();}
+ try{
+  const cfg=window.UFO_RANKING_CONFIG;
+  if(!cfg?.supabaseUrl||!cfg?.supabaseAnonKey||!window.supabase?.createClient)throw new Error("通信ライブラリを読み込めませんでした。ネット接続を確認してください。");
+  client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:20}}});
+  openChannel();
+ }catch(err){roomError=String(err.message||err);status(roomError);}
+ finally{joining=false;renderLobby();}
+}
+function openChannel(){
+ if(!client||closed)return;
+ const current=client.channel("ufo-coop-v1:"+room,{config:{broadcast:{self:false,ack:false},private:false}});
+ channel=current;
+ current.on("broadcast",{event:"coop-v1"},onMessage).subscribe((state,err)=>{
+  if(channel!==current||closed)return;
+  subscribed=state==="SUBSCRIBED";
+  if(subscribed){roomError="";if(role==="guest")send("hello");else hostSend(true);}
+  else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"||state==="CLOSED"){roomError="通信が切断されました。再接続をお待ちください。";console.warn("COOP",state,err?.message||"");}
+  renderLobby();
+ });
+}
+async function retry(){if(!client){location.reload();return;}const old=channel;channel=null;subscribed=false;try{if(old)await client.removeChannel(old);}catch(_){}openChannel();}
+function leave(){if(role){send("bye");closed=true;try{client?.removeChannel(channel);}catch(_){}}const u=new URL(location.href);u.hash="";u.search="";location.replace(u.href);}
+$("createRoom").onclick=()=>{unlock();connect("host",hexUuid());};
+$("joinRoom").onclick=()=>{try{const u=new URL($("joinInput").value.trim(),location.href),r=new URLSearchParams(u.hash.slice(1)).get("room");if(!validRoom(r))throw Error();unlock();connect("guest",r);const here=new URL(location.href);here.hash="room="+r;history.replaceState(null,"",here.href);}catch(_){status("有効な招待URLを貼り付けてください。");}};
+$("copyInvite").onclick=$("invite").onclick=copyInvite;$("home").onclick=$("leaveBtn").onclick=leave;$("retry").onclick=retry;
+$("stagePrev").onclick=()=>{lobbyStage=Math.max(1,lobbyStage-1);if(engine&&!engine.started)engine.spawn(lobbyStage);hostSend(true);renderLobby();};
+$("stageNext").onclick=()=>{lobbyStage=Math.min(10,lobbyStage+1);if(engine&&!engine.started)engine.spawn(lobbyStage);hostSend(true);renderLobby();};
+$("start").onclick=()=>{if(role!=="host"||!hostHasGuest())return;unlock();engine.start();resetVisual();hostSend(true);renderLobby();};
+$("restart").onclick=()=>{if(role!=="host"||!hostHasGuest())return;engine=new CoopGame(1);engine.start();match++;resetVisual();hostSend(true);renderLobby();};
+window.addEventListener("pagehide",()=>{if(role)send("bye");});
+function canPlay(){return role==="host"?engine?.started&&!engine.finished&&engine.stageClearAt===null&&hostHasGuest():latest?.started&&!latest.finished&&!latest.clear&&guestHasHost();}
+function command(action,data={}){
+ if(!canPlay())return;
+ unlock();
+ if(role==="host"){engine.command(0,action,data);hostSend(true);}
+ else{pending.push({seq:++guestInputSeq,action,data});if(pending.length>20)pending.shift();send("input",{commands:pending},hostId);}
+}
+const localPlayer=()=>role==="host"?engine?.players[0]:latest?.players[1];
+function act(action){const p=localPlayer();if(!p||!canPlay())return;command(action,p.phase==="sweep"?{gauge:visibleGauge}:{});}
+let keyHeld=false,pointerId=null;
+function ui(e){return Boolean(e.target.closest("button,input,a,.lobby"));}
+document.addEventListener("keydown",e=>{if(e.code!=="Space"||e.repeat||ui(e)||!canPlay())return;e.preventDefault();keyHeld=true;act("down");});
+document.addEventListener("keyup",e=>{if(e.code!=="Space"||!keyHeld)return;e.preventDefault();keyHeld=false;act("up");});
+window.addEventListener("blur",()=>{if(keyHeld){keyHeld=false;act("up");}if(pointerId!==null){pointerId=null;act("up");}});
+function cursor(e){
+ const now=performance.now();if(now-lastCursor<65||!canPlay()||localPlayer()?.phase!=="free")return;
+ lastCursor=now;const r=scene.getBoundingClientRect();if(!r.width||!r.height)return;const x=clamp((e.clientX-r.left)/r.width*100,0,100),y=clamp((e.clientY-r.top)/r.height*100+11,19,100);
+ if(role==="host")engine.cursor(0,x,y);else send("cursor",{x,y},hostId);
+}
+game.addEventListener("pointerdown",e=>{if(ui(e)||e.isPrimary===false||!canPlay())return;e.preventDefault();unlock();cursor(e);if(localPlayer()?.phase==="free")return;if(e.pointerType==="touch"||isTouch){act("tap");return;}pointerId=e.pointerId;game.setPointerCapture?.(e.pointerId);act("down");});
+game.addEventListener("pointermove",e=>{if(e.isPrimary!==false)cursor(e);});
+function pointerEnd(e){if(pointerId===e.pointerId){pointerId=null;act("up");}}game.addEventListener("pointerup",pointerEnd);game.addEventListener("pointercancel",pointerEnd);
+const modeButtons=[...document.querySelectorAll("[data-mode]")];modeButtons.forEach(b=>b.onclick=()=>{b.blur();command("mode",{mode:b.dataset.mode});});
+function spriteUrl(kind,frame=1){const t=TYPES[kind];return "assets/characters/"+(t.id.startsWith("human_")?"frames-human/":"frames-alt/")+t.id+"-"+frame+".png";}
+function unitNode(id,kind){const el=document.createElement("div");el.className="critter critter-"+TYPES[kind].id;const sprite=document.createElement("span");sprite.className="sprite sprite-art";sprite.style.backgroundImage='url("'+spriteUrl(kind,frameIndex||1)+'")';el.append(sprite);$("objects").append(el);return{el,sprite,kind,x:null,y:null};}
+for(let i=0;i<2;i++){
+ const field=document.createElement("div"),beam=document.createElement("div"),target=document.createElement("div"),ufo=document.createElement("div"),tag=document.createElement("span"),float=document.createElement("div"),particles=document.createElement("div");
+ field.className="coop-field";beam.className="coop-beam";target.className="coop-target";ufo.className="ufo coop-ufo";tag.className="pilot-tag";float.className="ufo-float";particles.className="particles";beam.append(particles);ufo.append(float,tag);
+ for(const el of [field,beam,target,ufo]){el.style.setProperty("--pilot",colors[i]);el.hidden=true;scene.append(el);}
+ pilots.push({field,beam,target,ufo,tag,particles,lastPhase:"",lastGrade:""});
+}
+function setParticles(p,count){p.particles.replaceChildren();for(let j=0;j<count;j++){const el=document.createElement("i");el.className="particle";el.style.setProperty("--x",(8+Math.random()*84)+"%");el.style.setProperty("--d",(.65+Math.random()*1.1)+"s");el.style.setProperty("--drift",(-16+Math.random()*32)+"px");el.style.animationDelay=(-Math.random()*1.5)+"s";p.particles.append(el);}}
+function toast(str,duration=1800,big=false,extra=""){const el=$("toast");el.replaceChildren();const label=document.createElement("strong");if(big)label.className="big";label.textContent=str;el.append(label);if(extra){const sub=document.createElement("div");sub.className="score-add";sub.textContent=extra;el.append(sub);}el.classList.add("show");toastUntil=performance.now()+duration;}
+function resetVisual(){lastStage=0;seenEvent=0;matchCleared=false;for(const u of unitMap.values())u.el.remove();unitMap.clear();for(const u of flightMap.values())u.el.remove();flightMap.clear();for(const p of pilots){p.lastPhase="";p.lastGrade="";p.beam.hidden=true;p.field.hidden=true;} $("toast").classList.remove("show");}
+function eventVisual(e,s){
+ if(e.kind==="catch"&&Array.isArray(e.units)){for(const [id,kind,x,y] of e.units){
+  if(!TYPES[kind])continue;const k=s.stage+":"+e.id+":"+id,el=document.createElement("div");el.className="critter critter-"+TYPES[kind].id+" coop-flight";const sp=document.createElement("span");sp.className="sprite sprite-art";sp.style.backgroundImage='url("'+spriteUrl(kind,4)+'")';el.append(sp);$("flights").append(el);flightMap.set(k,{el,x,y,tx:e.x,ty:e.y-23,t:e.t,i:e.i});
+ }}else if(e.kind==="beam"){
+  if(e.grade==="PERFECT"){toast((e.i+1)+"P PERFECT!!",1800,true,"キャッチ半径 ×3");[523,659,784,1047,1319].forEach((f,i)=>tone(f,.24,i*.06));}else if(e.grade){toast((e.i+1)+"P "+e.grade,1200,false,"キャッチ半径 ×"+(e.r/7.5));tone(780);}
+  else tone(430,.28);
+ }else if(e.kind==="score"&&e.count){
+  if(e.grade!=="PERFECT")toast((e.i+1)+"P "+(e.count>1?e.count+" COMBO!":e.count+"体キャッチ"),1700,e.count>1,"+"+e.gained.toLocaleString());else toast((e.i+1)+"P PERFECT!! "+e.count+" COMBO!",1900,true,"+"+e.gained.toLocaleString());
+  [440,660,880].forEach((f,i)=>tone(f,.15,i*.08));
+ }else if(e.kind==="cooperation"){toast(e.double?"DOUBLE PERFECT!!":"CO-OP COMBO!!",2500,true,"協力ボーナス +"+e.bonus.toLocaleString());[523,659,784,1047,1319,1568].forEach((f,i)=>tone(f,.3,i*.08));}
+ else if(e.kind==="clear"){toast("STAGE "+e.stage+" CLEAR!",2300,true);[520,660,880,1100].forEach((f,i)=>tone(f,.25,i*.11));}
+}
+function render(s,now,paused){
+ if(!s)return;
+ const mine=role==="guest"?1:0,age=role==="guest"&&!paused?clamp(now-latestAt,0,180):0;
+ displayTime=s.time+age;
+ if(lastStage!==s.stage){
+  for(const o of unitMap.values())o.el.remove();unitMap.clear();for(const f of flightMap.values())f.el.remove();flightMap.clear();
+  lastStage=s.stage;$("bg").style.backgroundImage='url("assets/background/'+["day","evening","night"][Math.floor((s.stage-1)/3)%3]+'.png")';game.style.setProperty("--unit-brightness",s.stage>=7?".83":"1");
+ }
+ if(now-frameAt>128){frameAt=now;frameIndex=frameIndex%3+1;for(const o of unitMap.values())o.sprite.style.backgroundImage='url("'+spriteUrl(o.kind,frameIndex)+'")';}
+ const live=new Set();for(const [id,kind,x,y] of s.units){if(!TYPES[kind]||!Number.isFinite(x)||!Number.isFinite(y))continue;live.add(id);let o=unitMap.get(id);if(!o){o=unitNode(id,kind);unitMap.set(id,o);}o.x=o.x===null?x:o.x+(x-o.x)*.32;o.y=o.y===null?y:o.y+(y-o.y)*.32;o.el.style.left=o.x+"%";o.el.style.top=o.y+"%";}
+ for(const [id,o] of unitMap){if(!live.has(id)){o.el.remove();unitMap.delete(id);}}
+ for(const e of s.effects){if(e.id>seenEvent){seenEvent=Math.max(seenEvent,e.id);if(s.time-e.t<2300)eventVisual(e,s);}}
+ for(const [k,f] of flightMap){const t=clamp((displayTime-f.t)/1100,0,1);if(t>=1){f.el.remove();flightMap.delete(k);continue;}const p=s.players[f.i];const tx=p?.phase==="free"?p.x:f.tx,ty=p?.phase==="free"?p.y-23:f.ty;f.el.style.left=(f.x+(tx-f.x)*t)+"%";f.el.style.top=(f.y+(ty-f.y)*t)+"%";f.el.style.scale=String(1-.78*t);f.el.style.opacity=String(1-.6*t);}
+ for(let i=0;i<2;i++){
+  const p=s.players[i],v=pilots[i];let x=p.x,y=p.y;if(p.phase==="verticalMoving")y=Math.max(19,y-age*.02);if(p.phase==="horizontalMoving")x=Math.min(92,x+age*.028);
+  v.ufo.hidden=!s.started;v.ufo.style.left=(x-5.5)+"%";v.ufo.style.top=(y-28)+"%";v.ufo.classList.toggle("self",i===mine);v.tag.textContent=(i+1)+"P"+(i===mine?" YOU":"");
+  v.target.hidden=!s.started||p.phase==="cooldown";v.target.style.left=x+"%";v.target.style.top=y+"%";
+  const show=s.started&&["sweep","beaming","free"].includes(p.phase),beamOn=s.started&&["beaming","free"].includes(p.phase);
+  v.field.hidden=!show;v.field.style.left=x+"%";v.field.style.top=y+"%";v.field.style.width=(p.radius*2.5)+"%";v.field.style.height=p.radius*2+"%";if(v.field.dataset.grade!==p.grade)v.field.dataset.grade=p.grade;
+  v.beam.hidden=!beamOn;v.beam.style.left=x+"%";v.beam.style.top=(y-11)+"%";v.beam.style.width=p.radius*2.5+"%";v.beam.style.height=(11+p.radius*.45)+"%";v.beam.style.setProperty("--neck",(7*7.5/p.radius)+"%");v.beam.dataset.grade=p.grade;
+  if(beamOn&&v.lastPhase!==p.phase)setParticles(v,p.grade==="PERFECT"?60:22);
+  v.lastPhase=p.phase;
+ }
+ const p=s.players[mine],q=s.players[1-mine];
+ $("score").textContent=String(s.score).padStart(6,"0");$("stageText").textContent="STAGE "+s.stage+" HOKKAIDO";$("unitCount").textContent=s.units.length+"体";
+ const descriptions={vertical:["1ST MOVE",isTouch?"タップで奥へ移動":"SPACE / CLICKを押して奥へ"],verticalMoving:["1ST MOVE",isTouch?"タップで停止":"離してストップ"],horizontal:["2ND MOVE",isTouch?"タップで右へ移動":"SPACE / CLICKを押して右へ"],horizontalMoving:["2ND MOVE",isTouch?"タップでキャッチ":"離して位置決定"],sweep:["SWEEP TIME","金色でストップ！"],beaming:["ABDUCTION","吸引中…"],cooldown:["RESULT","次のチャレンジへ"],freeReady:["FREE SWEEP","画面を押してフリー開始"],free:["FREE SWEEP","残り "+(Math.max(0,p.until-displayTime)/1000).toFixed(1)+" 秒 / "+p.batch+"体"]};
+ const desc=descriptions[p.phase]||["CO-OP","協力プレイ"]; $("phase").textContent=s.clear?"STAGE CLEAR":desc[0];$("instruction").textContent=s.clear?"ステージクリア！":desc[1];$("partner").textContent="1P "+s.players[0].total+"体　／　2P "+s.players[1].total+"体　・　相手："+(descriptions[q.phase]?.[0]||"");
+ $("meter").hidden=!s.started||p.phase!=="sweep"||paused||s.clear;if(p.phase==="sweep"){visibleGauge=gauge(Math.max(0,displayTime-p.started));$("needle").style.left=visibleGauge*100+"%";}
+ modeButtons.forEach(b=>{b.classList.toggle("selected",p.mode===b.dataset.mode);b.setAttribute("aria-pressed",String(p.mode===b.dataset.mode));b.disabled=paused||!s.started||s.clear||s.finished||!["vertical","verticalMoving","horizontal","horizontalMoving","sweep","freeReady"].includes(p.phase);});
+ if(now>toastUntil)$("toast").classList.remove("show");
+}
+let nextLobby=0;
+function frame(now){
+ const dt=clamp((now-lastFrame)/1000,0,.05);lastFrame=now;
+ if(role==="host"&&engine){if(hostHasGuest(now))engine.tick(dt);hostSend();render(engine.snapshot(),now,!hostHasGuest(now));}
+ else if(role==="guest"&&latest)render(latest,now,!guestHasHost(now));
+ if(role&&now>=nextLobby){nextLobby=now+350;renderLobby();}
+ requestAnimationFrame(frame);
+}
+setInterval(()=>{
+ if(!role||!subscribed)return;const now=performance.now();
+ if(role==="guest"){send("hello");if(pending.length&&guestHasHost(now))send("input",{commands:pending},hostId);}
+ else hostSend(true);
+},1000);
+requestAnimationFrame(frame);
+const incoming=new URLSearchParams(location.hash.slice(1)).get("room");if(incoming&&validRoom(incoming))connect("guest",incoming);else if(incoming)status("招待URLが無効です。新しいルームを作成してください。");
+})();
+
+</script></body></html>
